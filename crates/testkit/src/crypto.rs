@@ -33,7 +33,7 @@ fn dn(cn: &str, o: &str) -> Vec<u8> {
 fn rsa_key() -> &'static RsaPrivateKey {
     static KEY: OnceLock<RsaPrivateKey> = OnceLock::new();
     KEY.get_or_init(|| {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         RsaPrivateKey::new(&mut rng, 2048).expect("rsa keygen")
     })
 }
@@ -41,7 +41,7 @@ fn rsa_key() -> &'static RsaPrivateKey {
 fn p256_key() -> &'static P256Sk {
     static KEY: OnceLock<P256Sk> = OnceLock::new();
     KEY.get_or_init(|| {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         P256Sk::random(&mut rng)
     })
 }
@@ -55,7 +55,7 @@ pub fn rsa_spki() -> Vec<u8> {
 /// The P-256 key's `subjectPublicKeyInfo` (DER).
 pub fn p256_spki() -> Vec<u8> {
     let vk = P256Vk::from(p256_key());
-    let point = vk.to_encoded_point(false);
+    let point = vk.to_sec1_point(false);
     seq(&[seq(&[der_oid("1.2.840.10045.2.1"), der_oid("1.2.840.10045.3.1.7")]), bit_string(point.as_bytes())])
 }
 

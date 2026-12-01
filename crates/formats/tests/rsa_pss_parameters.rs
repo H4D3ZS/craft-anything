@@ -17,7 +17,7 @@ const SHA512: &str = "2.16.840.1.101.3.4.2.3";
 
 fn key() -> &'static RsaPrivateKey {
     static KEY: OnceLock<RsaPrivateKey> = OnceLock::new();
-    KEY.get_or_init(|| RsaPrivateKey::new(&mut p256::elliptic_curve::rand_core::OsRng, 2048).unwrap())
+    KEY.get_or_init(|| RsaPrivateKey::new(&mut rand::rng(), 2048).unwrap())
 }
 
 fn seq(fields: &[Vec<u8>]) -> Vec<u8> {
@@ -53,7 +53,7 @@ fn cert(inner: &[u8], outer: &[u8], public_key: &[u8], digest: verify::Digest, s
 }
 
 fn sign(message: &[u8], digest: verify::Digest, salt: usize) -> Vec<u8> {
-    let mut rng = p256::elliptic_curve::rand_core::OsRng;
+    let mut rng = rand::rng();
     match digest {
         verify::Digest::Sha256 => rsa::pss::SigningKey::<sha2::Sha256>::new_with_salt_len(key().clone(), salt).sign_with_rng(&mut rng, message).to_vec(),
         verify::Digest::Sha384 => rsa::pss::SigningKey::<sha2::Sha384>::new_with_salt_len(key().clone(), salt).sign_with_rng(&mut rng, message).to_vec(),
